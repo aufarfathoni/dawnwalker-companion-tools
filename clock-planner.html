@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dawnwalker 30-Day Rescue Clock &amp; Segment Planner (Unofficial)</title>
+  <meta name="description" content="Free offline-ready 30-day rescue clock and 480-segment budget planner for The Blood of Dawnwalker. Track Daytime/Nighttime phases, verified 1-16 segment objective tiers, and 0-segment skills." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://dawnwalker-clock-planner.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Dawnwalker 30-Day Rescue Clock &amp; Segment Planner (Unofficial)" />
+  <meta property="og:description" content="Free offline-ready 30-day rescue clock and 480-segment budget planner for The Blood of Dawnwalker." />
+  <meta property="og:url" content="https://dawnwalker-clock-planner.vercel.app/" />
+  <style>
+    :root {
+      --bg: #120d10; --panel: #1b1318; --panel-2: #241920; --border: #3a2731;
+      --gold: #dfb166; --crimson: #c24b5c; --ok: #5db882; --text: #f3ebe6; --muted: #b8a7ae;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at top, #21141c 0%, var(--bg) 60%); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 18px 56px; }
+    header { background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; color: var(--gold); line-height: 1.25; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; color: var(--gold); }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .stat-val { font-size: 1.35rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .phase-bar { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin: 12px 0 6px; }
+    .seg { height: 16px; border-radius: 3px; border: 1px solid var(--border); background: #2b1d24; }
+    .seg.day.filled { background: var(--gold); border-color: var(--gold); }
+    .seg.night.filled { background: var(--crimson); border-color: var(--crimson); }
+    .legend { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    button { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; cursor: pointer; }
+    button:hover { border-color: var(--gold); color: var(--gold); }
+    button.primary { background: var(--gold); color: #191014; border-color: var(--gold); font-weight: 600; }
+    button.danger { border-color: #6b2935; color: #f09aa6; }
+    .custom-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    input, select { background: #140d11; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.92rem; }
+    input[type="text"] { flex: 1 1 220px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.93rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--gold); font-weight: 600; }
+    .log-list { list-style: none; padding: 0; margin: 10px 0 0; }
+    .log-list li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-bottom: 1px solid #291b22; font-size: 0.9rem; }
+    .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+    .link-card { display: block; text-decoration: none; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; color: var(--gold); font-weight: 600; }
+    .link-card span { display: block; font-size: 0.82rem; font-weight: 400; color: var(--muted); margin-top: 3px; }
+    .link-card:hover { border-color: var(--gold); }
+    footer { margin-top: 24px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    a { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Dawnwalker 30-Day Rescue Clock &amp; Segment Planner</h1>
+      <p>Independent, ad-free interactive budget planner for <em>The Blood of Dawnwalker</em>. Plan quests against the 480-segment rescue limit (30 days × 16 segments: 8 Daytime + 8 Nighttime per day) with local browser save and JSON export. Not affiliated with or endorsed by Rebel Wolves.</p>
+    </header>
+
+    <section class="card" aria-label="Interactive 30-Day Clock Tracker">
+      <h2>Interactive 30-Day Rescue Clock</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Current Day</div><div class="stat-val" id="dayVal">Day 1 / 30</div></div>
+        <div class="stat-box"><div class="stat-label">Phase &amp; Segment</div><div class="stat-val" id="phaseVal">Daytime (0 / 8)</div></div>
+        <div class="stat-box"><div class="stat-label">Segments Spent</div><div class="stat-val" id="spentVal">0 / 480</div></div>
+        <div class="stat-box"><div class="stat-label">Remaining Budget</div><div class="stat-val" id="remVal">480 seg (30d)</div></div>
+      </div>
+
+      <div class="phase-bar" id="phaseBar" aria-label="16-segment day and night bar"></div>
+      <div class="legend"><span>Segments 1–8: Daytime (Human combat &amp; towns)</span><span>Segments 9–16: Nighttime (Vampire abilities)</span></div>
+
+      <div class="btn-row" id="quickBtns"></div>
+
+      <form class="custom-row" id="stepForm">
+        <input type="text" id="stepLabel" placeholder="Quest or training step (e.g., Shrine training / Side quest)" maxlength="90" />
+        <select id="stepSegs">
+          <option value="1">+1 seg (30 min)</option>
+          <option value="2">+2 seg (1 hour)</option>
+          <option value="3" selected>+3 seg (2 hours)</option>
+          <option value="4">+4 seg (4 hours)</option>
+          <option value="6">+6 seg (8 hours)</option>
+          <option value="8">+8 seg (12 hours)</option>
+          <option value="16">+16 seg (24 hours)</option>
+        </select>
+        <button type="submit" class="primary">Log Step</button>
+        <button type="button" id="undoBtn">Undo</button>
+        <button type="button" id="exportBtn">Export JSON</button>
+        <button type="button" id="resetBtn" class="danger">Reset</button>
+      </form>
+
+      <ul class="log-list" id="logList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Verified Objective Segment Tiers (Update 1.1 PC Build 25915545)</h2>
+      <p>Ordinary open-world exploration does not drain a real-time countdown. Time advances when specific quest objectives, major scenes, or training actions execute:</p>
+      <table>
+        <thead>
+          <tr><th>Segment Cost</th><th>In-Game Time</th><th>Typical Objective Scope</th></tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td><strong>+1 seg</strong></td>
+          <td>30 min</td>
+          <td>Minor interaction or short objective step</td>
+        </tr>
+        <tr>
+          <td><strong>+2 seg</strong></td>
+          <td>1 hour</td>
+          <td>Brief encounter or single-step errand</td>
+        </tr>
+        <tr>
+          <td><strong>+3 seg</strong></td>
+          <td>2 hours</td>
+          <td>Standard side objective or training step</td>
+        </tr>
+        <tr>
+          <td><strong>+4 seg</strong></td>
+          <td>4 hours</td>
+          <td>Half-phase task or major scene</td>
+        </tr>
+        <tr>
+          <td><strong>+6 seg</strong></td>
+          <td>8 hours</td>
+          <td>Long quest step (e.g., ruin trials / major investigation)</td>
+        </tr>
+        <tr>
+          <td><strong>+8 seg</strong></td>
+          <td>12 hours</td>
+          <td>Full daytime or nighttime phase advance</td>
+        </tr>
+        <tr>
+          <td><strong>+16 seg</strong></td>
+          <td>24 hours</td>
+          <td>Full day-and-night cycle advance</td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Zero-Segment Skills &amp; Pacing Tips</h2>
+      <p>Some skills require skill points without spending rescue-clock segments—ideal to unlock before committing to long multi-segment chains:</p>
+      <ul>
+        <li>Mercurial Fervour (1 skill point, 0 time segments per listed rank)</li>
+        <li>Shapeshift (1 skill point, 0 time segments per listed rank)</li>
+      </ul>
+      <p>Pair long daytime travel with dusk hand-ins so you enter nighttime quests with full Blood segments and minimal wasted phase shifts.</p>
+    </section>
+
+    <section class="card">
+      <h2>Full Wiki Guides &amp; Companion Tools</h2>
+      <p>Explore the complete interactive Vale Sangora map, quest walkthroughs, and build planners on Dawnwalker Wiki:</p>
+      <div class="links-grid">
+        <a class="link-card" href="https://dawnwalker.org/guides/time-system">30-Day Time System Guide<span>Complete segment breakdown, phase shifts &amp; rules</span></a>
+        <a class="link-card" href="https://dawnwalker.org/tools/journey">Adventure Journal &amp; NG+ Planner<span>Track full playthrough checklists &amp; NG+ milestones</span></a>
+        <a class="link-card" href="https://dawnwalker.org/maps/vale-sangora">Vale Sangora Interactive Map<span>Search locations, region level bands &amp; track visits</span></a>
+        <a class="link-card" href="https://dawnwalker.org/quests">The Blood of Dawnwalker Quest Directory<span>Main story, side quests &amp; branching outcomes</span></a>
+        <a class="link-card" href="https://dawnwalker.org/">Dawnwalker Wiki Home<span>All guides, weapons, armor &amp; Patch 1.2 tools</span></a>
+      </div>
+    </section>
+
+    <footer>
+      <p>Independent unofficial fan tool for <em>The Blood of Dawnwalker</em>. Not affiliated with or endorsed by Rebel Wolves. 100% browser-local storage; zero tracking or ads.</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const TOTAL = 480;
+      const PER_DAY = 16;
+      const PER_PHASE = 8;
+      const TIERS = [{"segments":1,"label":"30 min","note":"Minor interaction or short objective step"},{"segments":2,"label":"1 hour","note":"Brief encounter or single-step errand"},{"segments":3,"label":"2 hours","note":"Standard side objective or training step"},{"segments":4,"label":"4 hours","note":"Half-phase task or major scene"},{"segments":6,"label":"8 hours","note":"Long quest step (e.g., ruin trials / major investigation)"},{"segments":8,"label":"12 hours","note":"Full daytime or nighttime phase advance"},{"segments":16,"label":"24 hours","note":"Full day-and-night cycle advance"}];
+      const KEY = 'dw_clock_planner_v1';
+
+      let log = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+        if (Array.isArray(saved)) log = saved.filter(x => x && Number.isFinite(x.segments) && x.segments > 0);
+      } catch (_) {}
+
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (_) {} };
+      const totalSpent = () => log.reduce((acc, x) => acc + x.segments, 0);
+
+      const quickBtns = document.getElementById('quickBtns');
+      TIERS.forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = '+' + t.segments + ' seg (' + t.label + ')';
+        b.addEventListener('click', () => {
+          log.push({ label: t.note, segments: t.segments });
+          save(); render();
+        });
+        quickBtns.appendChild(b);
+      });
+
+      document.getElementById('stepForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('stepLabel');
+        const segs = Number(document.getElementById('stepSegs').value) || 1;
+        const label = input.value.trim() || ('Custom objective (+' + segs + ' seg)');
+        log.push({ label, segments: segs });
+        input.value = '';
+        save(); render();
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', () => { log.pop(); save(); render(); });
+      document.getElementById('resetBtn').addEventListener('click', () => { log = []; save(); render(); });
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ totalSegments: TOTAL, spent: totalSpent(), log }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'dawnwalker-clock-plan.json';
+        a.click();
+      });
+
+      function render() {
+        const spent = totalSpent();
+        const capped = Math.min(spent, TOTAL);
+        const rem = Math.max(0, TOTAL - spent);
+        const day = Math.min(30, Math.floor(capped / PER_DAY) + 1);
+        const inDay = capped % PER_DAY;
+        const isNight = inDay >= PER_PHASE;
+        const phaseSeg = isNight ? (inDay - PER_PHASE) : inDay;
+
+        document.getElementById('dayVal').textContent = spent >= TOTAL ? 'Day 30 (Expired)' : ('Day ' + day + ' / 30');
+        document.getElementById('phaseVal').textContent = (isNight ? 'Nighttime' : 'Daytime') + ' (' + phaseSeg + ' / 8)';
+        document.getElementById('spentVal').textContent = spent + ' / ' + TOTAL;
+        const remDays = (rem / PER_DAY).toFixed(1).replace(/\.0$/, '');
+        document.getElementById('remVal').textContent = rem + ' seg (' + remDays + 'd)';
+
+        const bar = document.getElementById('phaseBar');
+        bar.innerHTML = '';
+        for (let i = 0; i < PER_DAY; i++) {
+          const d = document.createElement('div');
+          d.className = 'seg ' + (i < PER_PHASE ? 'day' : 'night') + (i < inDay || (spent >= TOTAL) ? ' filled' : '');
+          bar.appendChild(d);
+        }
+
+        const ul = document.getElementById('logList');
+        ul.innerHTML = '';
+        if (log.length === 0) {
+          const li = document.createElement('li');
+          li.style.color = '#b8a7ae';
+          li.textContent = 'No quest steps logged yet. Use the quick buttons or form above to budget your 30-day run.';
+          ul.appendChild(li);
+        } else {
+          log.slice().reverse().forEach((item, idx) => {
+            const li = document.createElement('li');
+            const num = log.length - idx;
+            li.innerHTML = '<span>#' + num + ' — ' + item.label.replace(/</g, '&lt;') + '</span><strong>+' + item.segments + ' seg</strong>';
+            ul.appendChild(li);
+          });
+        }
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
