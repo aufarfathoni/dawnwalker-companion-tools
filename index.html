@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dawnwalker Companion Toolkit — Vale Sangora Expedition Readiness &amp; Offline Tools</title>
+  <meta name="description" content="Open-source offline companion toolkit for The Blood of Dawnwalker: interactive Vale Sangora expedition readiness checker, 30-day rescue clock planner, and Patch 1.2 Lv 1-100 NG+ stat calculator." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://aufarfathoni.github.io/dawnwalker-companion-tools/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Dawnwalker Companion Toolkit — Expedition Readiness &amp; Offline Tools" />
+  <meta property="og:description" content="Free MIT-licensed offline tools for The Blood of Dawnwalker: expedition readiness matcher, 30-day clock planner, and Patch 1.2 NG+ calculator." />
+  <meta property="og:url" content="https://aufarfathoni.github.io/dawnwalker-companion-tools/" />
+  <style>
+    :root {
+      --bg: #111015; --panel: #191820; --panel-2: #22202c; --border: #333042;
+      --gold: #dfb166; --crimson: #c65162; --ok: #5bc286; --text: #f1edf4; --muted: #aba4b5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at top, #221a28 0%, var(--bg) 58%); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 56px; }
+    header { background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 12px; padding: 22px 24px; margin-bottom: 18px; }
+    h1 { margin: 0 0 8px; font-size: 1.7rem; color: var(--gold); line-height: 1.25; }
+    h2 { margin: 0 0 12px; font-size: 1.18rem; color: var(--gold); }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 16px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; color: var(--muted); }
+    input[type="number"], select { background: #100f15; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.95rem; font-weight: 600; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+    .stat-k { font-size: 0.76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .stat-v { font-size: 1.2rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .phase-tip { background: #201724; border: 1px solid #49314a; border-radius: 10px; padding: 11px 14px; font-size: 0.92rem; color: #eadde8; margin-bottom: 14px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 440px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--gold); font-size: 0.84rem; text-transform: uppercase; letter-spacing: .03em; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .tag.ok { background: rgba(91,194,134,0.16); color: var(--ok); border: 1px solid rgba(91,194,134,0.4); }
+    .tag.band { background: rgba(223,177,102,0.16); color: var(--gold); border: 1px solid rgba(223,177,102,0.4); }
+    .tag.risk { background: rgba(198,81,98,0.18); color: #f08f9d; border: 1px solid rgba(198,81,98,0.45); }
+    .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .tool-link { display: block; text-decoration: none; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 15px; color: var(--text); transition: border-color .15s ease; }
+    .tool-link:hover { border-color: var(--gold); }
+    .tool-link strong { display: block; color: var(--gold); margin-bottom: 4px; font-size: 0.98rem; }
+    .tool-link span { display: block; font-size: 0.85rem; color: var(--muted); }
+    footer { font-size: 0.84rem; color: var(--muted); text-align: center; padding-top: 8px; }
+    footer a { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Dawnwalker Companion Toolkit &amp; Expedition Readiness</h1>
+      <p>Free, MIT-licensed, zero-ad offline web utilities for <em>The Blood of Dawnwalker</em>. Check your Patch 1.2 base stats, match Daytime or Nighttime phase loadouts against all 10 Vale Sangora regions, or launch the standalone clock and NG+ calculators below.</p>
+    </header>
+
+    <section class="card">
+      <h2>Interactive Vale Sangora Expedition Readiness Checker</h2>
+      <div class="controls">
+        <label>Your Level (1–100)
+          <input id="lvInput" type="number" min="1" max="100" value="25" />
+        </label>
+        <label>Expedition Phase
+          <select id="phaseSelect">
+            <option value="day">Daytime (Segments 1–8 · Human Sword &amp; Hexes)</option>
+            <option value="night">Nighttime (Segments 9–16 · Vampire Abilities &amp; Claws)</option>
+          </select>
+        </label>
+        <label>Days Left on Rescue Clock
+          <input id="daysInput" type="number" min="1" max="30" value="22" />
+        </label>
+      </div>
+
+      <div class="stat-grid" id="statGrid">
+        <div class="stat-box"><div class="stat-k">Verified Health</div><div class="stat-v" id="sHealth">2,200</div></div>
+        <div class="stat-box"><div class="stat-k">Blood / Segment</div><div class="stat-v" id="sBlood">654</div></div>
+        <div class="stat-box"><div class="stat-k">Melee Base</div><div class="stat-v" id="sMelee">52.8</div></div>
+        <div class="stat-box"><div class="stat-k">Vampire / Claws Max</div><div class="stat-v" id="sVamp">346 / 327</div></div>
+        <div class="stat-box"><div class="stat-k">Segments Remaining</div><div class="stat-v" id="sSegs">352 / 480</div></div>
+      </div>
+
+      <div class="phase-tip" id="phaseTip">
+        Daytime focus: lean on Melee Base and Human Ability slots, trade safely in settlements, and budget 1–4 segment objectives before Dusk (Segment 8).
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Vale Sangora Region</th><th>Base Level Band</th><th>Readiness</th></tr>
+          </thead>
+          <tbody id="regionTbody">
+      <tr>
+        <td>1</td>
+        <td><strong>Laslea Glen</strong></td>
+        <td>Lv 1–3</td>
+        <td class="status-cell" data-min="1" data-max="3"><span class="tag ok">Safe</span></td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><strong>Briar Sloughs</strong></td>
+        <td>Lv 8–16</td>
+        <td class="status-cell" data-min="8" data-max="16"><span class="tag ok">Safe</span></td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><strong>Maragir Wealds</strong></td>
+        <td>Lv 10–18</td>
+        <td class="status-cell" data-min="10" data-max="18"><span class="tag ok">Safe</span></td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><strong>St. Tyna's Grove</strong></td>
+        <td>Lv 15–23</td>
+        <td class="status-cell" data-min="15" data-max="23"><span class="tag ok">Safe</span></td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td><strong>Svartrau City & Outskirts</strong></td>
+        <td>Lv 17–25</td>
+        <td class="status-cell" data-min="17" data-max="25"><span class="tag ok">Safe</span></td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td><strong>Boar's Back</strong></td>
+        <td>Lv 22–30</td>
+        <td class="status-cell" data-min="22" data-max="30"><span class="tag ok">Safe</span></td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td><strong>Rockfalls</strong></td>
+        <td>Lv 24–32</td>
+        <td class="status-cell" data-min="24" data-max="32"><span class="tag ok">Safe</span></td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td><strong>The Silts</strong></td>
+        <td>Lv 29–37</td>
+        <td class="status-cell" data-min="29" data-max="37"><span class="tag ok">Safe</span></td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td><strong>Tantari Woods</strong></td>
+        <td>Lv 31–39</td>
+        <td class="status-cell" data-min="31" data-max="39"><span class="tag ok">Safe</span></td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td><strong>Greifberg Castle</strong></td>
+        <td>Lv 36–50</td>
+        <td class="status-cell" data-min="36" data-max="50"><span class="tag ok">Safe</span></td>
+      </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Bundled Open-Source Offline Tools</h2>
+      <div class="tool-grid">
+        <a class="tool-link" href="./clock-planner.html">
+          <strong>30-Day Rescue Clock &amp; Segment Planner</strong>
+          <span>Offline 480-segment tracker with Daytime/Nighttime progress bar, custom step log, and JSON export.</span>
+        </a>
+        <a class="tool-link" href="./ngplus-calculator.html">
+          <strong>Patch 1.2 Lv 1–100 NG+ Stat Calculator</strong>
+          <span>Side-by-side level comparator (PC Build 26580083) and full 10-region band matcher.</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Full Guides, Interactive Map &amp; Planners on Dawnwalker Wiki</h2>
+      <p>Every stat and region band in this toolkit matches the verified English reference pages maintained on Dawnwalker Wiki:</p>
+      <div class="tool-grid">
+        <a class="tool-link" href="https://dawnwalker.org/maps/vale-sangora">
+          <strong>Vale Sangora Interactive Map (1,250+ Pins)</strong>
+          <span>Search legendary equipment, fast-travel shrines, quest markers, and toggle all 10 region borders.</span>
+        </a>
+        <a class="tool-link" href="https://dawnwalker.org/guides/time-system">
+          <strong>30-Day Time System &amp; Segment Guide</strong>
+          <span>Exact rules on when the clock advances, 0-segment skills, and Daytime vs. Nighttime transitions.</span>
+        </a>
+        <a class="tool-link" href="https://dawnwalker.org/guides/leveling">
+          <strong>Patch 1.2 Leveling &amp; New Game+ Guide</strong>
+          <span>Complete verified Level 1–100 base stat curves, cap changes, and NG+ preparation checklist.</span>
+        </a>
+        <a class="tool-link" href="https://dawnwalker.org/tools/build-planner">
+          <strong>Build Planner &amp; Equipment Swap Lab</strong>
+          <span>Compare weapons, armor sets, skill ranks, and ability slots with shareable browser links.</span>
+        </a>
+        <a class="tool-link" href="https://dawnwalker.org/">
+          <strong>Dawnwalker Wiki Home</strong>
+          <span>Full quest walkthroughs, bosses, crafting &amp; alchemy workbench, and Patch 1.2 updates.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      Unofficial fan toolkit (MIT License) · Source maintained for players of <em>The Blood of Dawnwalker</em> · Visit <a href="https://dawnwalker.org/">Dawnwalker Wiki</a>.
+    </footer>
+  </main>
+
+  <script>
+    const LEVEL_STATS = [{"level":1,"health":220,"bloodPerSegment":150,"meleeBase":0,"abilityBase":33,"vampireAbilityBase":33,"unarmedMin":10,"unarmedMax":25,"clawsMin":37,"clawsMax":53,"xpToReach":0,"skillPoints":0},{"level":2,"health":303,"bloodPerSegment":171,"meleeBase":2.2,"abilityBase":44,"vampireAbilityBase":44,"unarmedMin":13,"unarmedMax":32,"clawsMin":47,"clawsMax":68,"xpToReach":600,"skillPoints":1},{"level":3,"health":385,"bloodPerSegment":192,"meleeBase":4.4,"abilityBase":55,"vampireAbilityBase":55,"unarmedMin":16,"unarmedMax":39,"clawsMin":58,"clawsMax":83,"xpToReach":640,"skillPoints":1},{"level":4,"health":468,"bloodPerSegment":213,"meleeBase":6.6,"abilityBase":66,"vampireAbilityBase":66,"unarmedMin":19,"unarmedMax":46,"clawsMin":68,"clawsMax":97,"xpToReach":680,"skillPoints":1},{"level":5,"health":550,"bloodPerSegment":234,"meleeBase":8.8,"abilityBase":77,"vampireAbilityBase":78,"unarmedMin":22,"unarmedMax":54,"clawsMin":78,"clawsMax":112,"xpToReach":720,"skillPoints":2},{"level":6,"health":633,"bloodPerSegment":255,"meleeBase":11,"abilityBase":88,"vampireAbilityBase":89,"unarmedMin":25,"unarmedMax":61,"clawsMin":88,"clawsMax":126,"xpToReach":760,"skillPoints":1},{"level":7,"health":715,"bloodPerSegment":276,"meleeBase":13.2,"abilityBase":99,"vampireAbilityBase":101,"unarmedMin":28,"unarmedMax":69,"clawsMin":98,"clawsMax":140,"xpToReach":800,"skillPoints":1},{"level":8,"health":798,"bloodPerSegment":297,"meleeBase":15.4,"abilityBase":110,"vampireAbilityBase":112,"unarmedMin":31,"unarmedMax":77,"clawsMin":108,"clawsMax":154,"xpToReach":840,"skillPoints":1},{"level":9,"health":880,"bloodPerSegment":318,"meleeBase":17.6,"abilityBase":121,"vampireAbilityBase":124,"unarmedMin":34,"unarmedMax":85,"clawsMin":118,"clawsMax":168,"xpToReach":880,"skillPoints":1},{"level":10,"health":963,"bloodPerSegment":339,"meleeBase":19.8,"abilityBase":132,"vampireAbilityBase":136,"unarmedMin":37,"unarmedMax":93,"clawsMin":127,"clawsMax":182,"xpToReach":920,"skillPoints":2},{"level":11,"health":1045,"bloodPerSegment":360,"meleeBase":22,"abilityBase":143,"vampireAbilityBase":148,"unarmedMin":41,"unarmedMax":102,"clawsMin":137,"clawsMax":196,"xpToReach":960,"skillPoints":1},{"level":12,"health":1128,"bloodPerSegment":381,"meleeBase":24.2,"abilityBase":154,"vampireAbilityBase":160,"unarmedMin":44,"unarmedMax":110,"clawsMin":147,"clawsMax":210,"xpToReach":1000,"skillPoints":1},{"level":13,"health":1210,"bloodPerSegment":402,"meleeBase":26.4,"abilityBase":165,"vampireAbilityBase":173,"unarmedMin":48,"unarmedMax":119,"clawsMin":156,"clawsMax":223,"xpToReach":1040,"skillPoints":1},{"level":14,"health":1293,"bloodPerSegment":423,"meleeBase":28.6,"abilityBase":176,"vampireAbilityBase":185,"unarmedMin":51,"unarmedMax":128,"clawsMin":165,"clawsMax":237,"xpToReach":1080,"skillPoints":1},{"level":15,"health":1375,"bloodPerSegment":444,"meleeBase":30.8,"abilityBase":187,"vampireAbilityBase":197,"unarmedMin":55,"unarmedMax":137,"clawsMin":175,"clawsMax":250,"xpToReach":1120,"skillPoints":2},{"level":16,"health":1458,"bloodPerSegment":465,"meleeBase":33,"abilityBase":198,"vampireAbilityBase":210,"unarmedMin":58,"unarmedMax":146,"clawsMin":184,"clawsMax":264,"xpToReach":1160,"skillPoints":1},{"level":17,"health":1540,"bloodPerSegment":486,"meleeBase":35.2,"abilityBase":209,"vampireAbilityBase":223,"unarmedMin":62,"unarmedMax":155,"clawsMin":193,"clawsMax":277,"xpToReach":1200,"skillPoints":1},{"level":18,"health":1623,"bloodPerSegment":507,"meleeBase":37.4,"abilityBase":220,"vampireAbilityBase":236,"unarmedMin":66,"unarmedMax":165,"clawsMin":202,"clawsMax":290,"xpToReach":1240,"skillPoints":1},{"level":19,"health":1705,"bloodPerSegment":528,"meleeBase":39.6,"abilityBase":231,"vampireAbilityBase":249,"unarmedMin":70,"unarmedMax":175,"clawsMin":211,"clawsMax":303,"xpToReach":1280,"skillPoints":1},{"level":20,"health":1788,"bloodPerSegment":549,"meleeBase":41.8,"abilityBase":242,"vampireAbilityBase":262,"unarmedMin":74,"unarmedMax":185,"clawsMin":220,"clawsMax":316,"xpToReach":1320,"skillPoints":2},{"level":21,"health":1870,"bloodPerSegment":570,"meleeBase":44,"abilityBase":253,"vampireAbilityBase":275,"unarmedMin":78,"unarmedMax":195,"clawsMin":229,"clawsMax":328,"xpToReach":1360,"skillPoints":1},{"level":22,"health":1953,"bloodPerSegment":591,"meleeBase":46.2,"abilityBase":264,"vampireAbilityBase":289,"unarmedMin":82,"unarmedMax":205,"clawsMin":238,"clawsMax":341,"xpToReach":1400,"skillPoints":1},{"level":23,"health":2035,"bloodPerSegment":612,"meleeBase":48.4,"abilityBase":275,"vampireAbilityBase":302,"unarmedMin":86,"unarmedMax":216,"clawsMin":247,"clawsMax":353,"xpToReach":1440,"skillPoints":1},{"level":24,"health":2118,"bloodPerSegment":633,"meleeBase":50.6,"abilityBase":286,"vampireAbilityBase":316,"unarmedMin":91,"unarmedMax":227,"clawsMin":255,"clawsMax":366,"xpToReach":1480,"skillPoints":1},{"level":25,"health":2200,"bloodPerSegment":654,"meleeBase":52.8,"abilityBase":297,"vampireAbilityBase":330,"unarmedMin":95,"unarmedMax":238,"clawsMin":264,"clawsMax":378,"xpToReach":1520,"skillPoints":2},{"level":26,"health":2283,"bloodPerSegment":675,"meleeBase":55,"abilityBase":308,"vampireAbilityBase":344,"unarmedMin":100,"unarmedMax":249,"clawsMin":273,"clawsMax":390,"xpToReach":1560,"skillPoints":1},{"level":27,"health":2365,"bloodPerSegment":696,"meleeBase":57.2,"abilityBase":319,"vampireAbilityBase":358,"unarmedMin":104,"unarmedMax":261,"clawsMin":281,"clawsMax":403,"xpToReach":1600,"skillPoints":1},{"level":28,"health":2448,"bloodPerSegment":717,"meleeBase":59.4,"abilityBase":330,"vampireAbilityBase":372,"unarmedMin":109,"unarmedMax":272,"clawsMin":289,"clawsMax":415,"xpToReach":1640,"skillPoints":1},{"level":29,"health":2530,"bloodPerSegment":738,"meleeBase":61.6,"abilityBase":341,"vampireAbilityBase":386,"unarmedMin":114,"unarmedMax":284,"clawsMin":298,"clawsMax":427,"xpToReach":1680,"skillPoints":1},{"level":30,"health":2613,"bloodPerSegment":759,"meleeBase":63.8,"abilityBase":352,"vampireAbilityBase":401,"unarmedMin":119,"unarmedMax":297,"clawsMin":306,"clawsMax":438,"xpToReach":1720,"skillPoints":2},{"level":31,"health":2695,"bloodPerSegment":780,"meleeBase":66,"abilityBase":363,"vampireAbilityBase":416,"unarmedMin":124,"unarmedMax":309,"clawsMin":314,"clawsMax":450,"xpToReach":1760,"skillPoints":1},{"level":32,"health":2778,"bloodPerSegment":801,"meleeBase":68.2,"abilityBase":374,"vampireAbilityBase":430,"unarmedMin":129,"unarmedMax":322,"clawsMin":322,"clawsMax":462,"xpToReach":1800,"skillPoints":1},{"level":33,"health":2860,"bloodPerSegment":822,"meleeBase":70.4,"abilityBase":385,"vampireAbilityBase":445,"unarmedMin":134,"unarmedMax":335,"clawsMin":331,"clawsMax":473,"xpToReach":1840,"skillPoints":1},{"level":34,"health":2943,"bloodPerSegment":843,"meleeBase":72.6,"abilityBase":396,"vampireAbilityBase":461,"unarmedMin":139,"unarmedMax":348,"clawsMin":339,"clawsMax":485,"xpToReach":1880,"skillPoints":1},{"level":35,"health":3025,"bloodPerSegment":864,"meleeBase":74.8,"abilityBase":407,"vampireAbilityBase":476,"unarmedMin":144,"unarmedMax":361,"clawsMin":346,"clawsMax":496,"xpToReach":1920,"skillPoints":2},{"level":36,"health":3108,"bloodPerSegment":885,"meleeBase":77,"abilityBase":418,"vampireAbilityBase":491,"unarmedMin":150,"unarmedMax":375,"clawsMin":354,"clawsMax":508,"xpToReach":1960,"skillPoints":1},{"level":37,"health":3190,"bloodPerSegment":906,"meleeBase":79.2,"abilityBase":429,"vampireAbilityBase":507,"unarmedMin":156,"unarmedMax":389,"clawsMin":362,"clawsMax":519,"xpToReach":2000,"skillPoints":1},{"level":38,"health":3273,"bloodPerSegment":927,"meleeBase":81.4,"abilityBase":440,"vampireAbilityBase":523,"unarmedMin":161,"unarmedMax":403,"clawsMin":370,"clawsMax":530,"xpToReach":2040,"skillPoints":1},{"level":39,"health":3355,"bloodPerSegment":948,"meleeBase":83.6,"abilityBase":451,"vampireAbilityBase":538,"unarmedMin":167,"unarmedMax":418,"clawsMin":378,"clawsMax":541,"xpToReach":2080,"skillPoints":1},{"level":40,"health":3438,"bloodPerSegment":969,"meleeBase":85.8,"abilityBase":462,"vampireAbilityBase":555,"unarmedMin":173,"unarmedMax":433,"clawsMin":385,"clawsMax":552,"xpToReach":2120,"skillPoints":2},{"level":41,"health":3520,"bloodPerSegment":990,"meleeBase":88,"abilityBase":473,"vampireAbilityBase":571,"unarmedMin":179,"unarmedMax":448,"clawsMin":393,"clawsMax":563,"xpToReach":2160,"skillPoints":1},{"level":42,"health":3603,"bloodPerSegment":1011,"meleeBase":90.2,"abilityBase":484,"vampireAbilityBase":587,"unarmedMin":185,"unarmedMax":463,"clawsMin":400,"clawsMax":573,"xpToReach":2200,"skillPoints":1},{"level":43,"health":3685,"bloodPerSegment":1032,"meleeBase":92.4,"abilityBase":495,"vampireAbilityBase":604,"unarmedMin":192,"unarmedMax":479,"clawsMin":408,"clawsMax":584,"xpToReach":2240,"skillPoints":1},{"level":44,"health":3768,"bloodPerSegment":1053,"meleeBase":94.6,"abilityBase":506,"vampireAbilityBase":620,"unarmedMin":198,"unarmedMax":495,"clawsMin":415,"clawsMax":595,"xpToReach":2280,"skillPoints":1},{"level":45,"health":3850,"bloodPerSegment":1074,"meleeBase":96.8,"abilityBase":517,"vampireAbilityBase":637,"unarmedMin":205,"unarmedMax":512,"clawsMin":423,"clawsMax":605,"xpToReach":2320,"skillPoints":2},{"level":46,"health":3933,"bloodPerSegment":1095,"meleeBase":99,"abilityBase":528,"vampireAbilityBase":654,"unarmedMin":211,"unarmedMax":528,"clawsMin":430,"clawsMax":616,"xpToReach":2360,"skillPoints":1},{"level":47,"health":4015,"bloodPerSegment":1116,"meleeBase":101.2,"abilityBase":539,"vampireAbilityBase":672,"unarmedMin":218,"unarmedMax":545,"clawsMin":437,"clawsMax":626,"xpToReach":2400,"skillPoints":1},{"level":48,"health":4098,"bloodPerSegment":1137,"meleeBase":103.4,"abilityBase":550,"vampireAbilityBase":689,"unarmedMin":225,"unarmedMax":563,"clawsMin":444,"clawsMax":636,"xpToReach":2440,"skillPoints":1},{"level":49,"health":4180,"bloodPerSegment":1158,"meleeBase":105.6,"abilityBase":561,"vampireAbilityBase":706,"unarmedMin":232,"unarmedMax":580,"clawsMin":451,"clawsMax":646,"xpToReach":2480,"skillPoints":1},{"level":50,"health":4263,"bloodPerSegment":1179,"meleeBase":107.8,"abilityBase":572,"vampireAbilityBase":724,"unarmedMin":239,"unarmedMax":599,"clawsMin":458,"clawsMax":657,"xpToReach":2520,"skillPoints":2},{"level":51,"health":4345,"bloodPerSegment":1200,"meleeBase":110,"abilityBase":583,"vampireAbilityBase":742,"unarmedMin":247,"unarmedMax":617,"clawsMin":469,"clawsMax":672,"xpToReach":null,"skillPoints":null},{"level":52,"health":4428,"bloodPerSegment":1221,"meleeBase":112.2,"abilityBase":594,"vampireAbilityBase":760,"unarmedMin":254,"unarmedMax":636,"clawsMin":479,"clawsMax":687,"xpToReach":null,"skillPoints":null},{"level":53,"health":4510,"bloodPerSegment":1242,"meleeBase":114.4,"abilityBase":605,"vampireAbilityBase":778,"unarmedMin":262,"unarmedMax":655,"clawsMin":490,"clawsMax":702,"xpToReach":null,"skillPoints":null},{"level":54,"health":4593,"bloodPerSegment":1263,"meleeBase":116.6,"abilityBase":616,"vampireAbilityBase":797,"unarmedMin":270,"unarmedMax":675,"clawsMin":501,"clawsMax":717,"xpToReach":null,"skillPoints":null},{"level":55,"health":4675,"bloodPerSegment":1284,"meleeBase":118.8,"abilityBase":627,"vampireAbilityBase":816,"unarmedMin":278,"unarmedMax":695,"clawsMin":511,"clawsMax":732,"xpToReach":null,"skillPoints":null},{"level":56,"health":4758,"bloodPerSegment":1305,"meleeBase":121,"abilityBase":638,"vampireAbilityBase":834,"unarmedMin":286,"unarmedMax":715,"clawsMin":522,"clawsMax":748,"xpToReach":null,"skillPoints":null},{"level":57,"health":4840,"bloodPerSegment":1326,"meleeBase":123.2,"abilityBase":649,"vampireAbilityBase":853,"unarmedMin":294,"unarmedMax":736,"clawsMin":533,"clawsMax":763,"xpToReach":null,"skillPoints":null},{"level":58,"health":4923,"bloodPerSegment":1347,"meleeBase":125.4,"abilityBase":660,"vampireAbilityBase":873,"unarmedMin":303,"unarmedMax":757,"clawsMin":543,"clawsMax":778,"xpToReach":null,"skillPoints":null},{"level":59,"health":5005,"bloodPerSegment":1368,"meleeBase":127.6,"abilityBase":671,"vampireAbilityBase":892,"unarmedMin":312,"unarmedMax":779,"clawsMin":554,"clawsMax":794,"xpToReach":null,"skillPoints":null},{"level":60,"health":5088,"bloodPerSegment":1389,"meleeBase":129.8,"abilityBase":682,"vampireAbilityBase":912,"unarmedMin":320,"unarmedMax":801,"clawsMin":565,"clawsMax":810,"xpToReach":null,"skillPoints":null},{"level":61,"health":5170,"bloodPerSegment":1410,"meleeBase":132,"abilityBase":693,"vampireAbilityBase":931,"unarmedMin":329,"unarmedMax":823,"clawsMin":576,"clawsMax":825,"xpToReach":null,"skillPoints":null},{"level":62,"health":5253,"bloodPerSegment":1431,"meleeBase":134.2,"abilityBase":704,"vampireAbilityBase":951,"unarmedMin":339,"unarmedMax":846,"clawsMin":587,"clawsMax":841,"xpToReach":null,"skillPoints":null},{"level":63,"health":5335,"bloodPerSegment":1452,"meleeBase":136.4,"abilityBase":715,"vampireAbilityBase":972,"unarmedMin":348,"unarmedMax":870,"clawsMin":596,"clawsMax":854,"xpToReach":null,"skillPoints":null},{"level":64,"health":5418,"bloodPerSegment":1473,"meleeBase":138.6,"abilityBase":726,"vampireAbilityBase":992,"unarmedMin":357,"unarmedMax":894,"clawsMin":605,"clawsMax":866,"xpToReach":null,"skillPoints":null},{"level":65,"health":5500,"bloodPerSegment":1494,"meleeBase":140.8,"abilityBase":737,"vampireAbilityBase":1013,"unarmedMin":367,"unarmedMax":918,"clawsMin":613,"clawsMax":879,"xpToReach":null,"skillPoints":null},{"level":66,"health":5583,"bloodPerSegment":1515,"meleeBase":143,"abilityBase":748,"vampireAbilityBase":1033,"unarmedMin":377,"unarmedMax":943,"clawsMin":622,"clawsMax":891,"xpToReach":null,"skillPoints":null},{"level":67,"health":5665,"bloodPerSegment":1536,"meleeBase":145.2,"abilityBase":759,"vampireAbilityBase":1054,"unarmedMin":387,"unarmedMax":968,"clawsMin":631,"clawsMax":904,"xpToReach":null,"skillPoints":null},{"level":68,"health":5748,"bloodPerSegment":1557,"meleeBase":147.4,"abilityBase":770,"vampireAbilityBase":1076,"unarmedMin":398,"unarmedMax":994,"clawsMin":640,"clawsMax":916,"xpToReach":null,"skillPoints":null},{"level":69,"health":5830,"bloodPerSegment":1578,"meleeBase":149.6,"abilityBase":781,"vampireAbilityBase":1097,"unarmedMin":408,"unarmedMax":1020,"clawsMin":648,"clawsMax":929,"xpToReach":null,"skillPoints":null},{"level":70,"health":5913,"bloodPerSegment":1599,"meleeBase":151.8,"abilityBase":792,"vampireAbilityBase":1119,"unarmedMin":419,"unarmedMax":1047,"clawsMin":657,"clawsMax":941,"xpToReach":null,"skillPoints":null},{"level":71,"health":5995,"bloodPerSegment":1620,"meleeBase":154,"abilityBase":803,"vampireAbilityBase":1140,"unarmedMin":430,"unarmedMax":1075,"clawsMin":666,"clawsMax":953,"xpToReach":null,"skillPoints":null},{"level":72,"health":6078,"bloodPerSegment":1641,"meleeBase":156.2,"abilityBase":814,"vampireAbilityBase":1163,"unarmedMin":441,"unarmedMax":1103,"clawsMin":674,"clawsMax":966,"xpToReach":null,"skillPoints":null},{"level":73,"health":6160,"bloodPerSegment":1662,"meleeBase":158.4,"abilityBase":825,"vampireAbilityBase":1185,"unarmedMin":453,"unarmedMax":1131,"clawsMin":683,"clawsMax":978,"xpToReach":null,"skillPoints":null},{"level":74,"health":6243,"bloodPerSegment":1683,"meleeBase":160.6,"abilityBase":836,"vampireAbilityBase":1207,"unarmedMin":464,"unarmedMax":1161,"clawsMin":692,"clawsMax":991,"xpToReach":null,"skillPoints":null},{"level":75,"health":6325,"bloodPerSegment":1704,"meleeBase":162.8,"abilityBase":847,"vampireAbilityBase":1230,"unarmedMin":476,"unarmedMax":1190,"clawsMin":700,"clawsMax":1003,"xpToReach":null,"skillPoints":null},{"level":76,"health":6408,"bloodPerSegment":1725,"meleeBase":165,"abilityBase":858,"vampireAbilityBase":1253,"unarmedMin":488,"unarmedMax":1221,"clawsMin":709,"clawsMax":1015,"xpToReach":null,"skillPoints":null},{"level":77,"health":6490,"bloodPerSegment":1746,"meleeBase":167.2,"abilityBase":869,"vampireAbilityBase":1276,"unarmedMin":501,"unarmedMax":1251,"clawsMin":717,"clawsMax":1028,"xpToReach":null,"skillPoints":null},{"level":78,"health":6573,"bloodPerSegment":1767,"meleeBase":169.4,"abilityBase":880,"vampireAbilityBase":1300,"unarmedMin":513,"unarmedMax":1283,"clawsMin":726,"clawsMax":1040,"xpToReach":null,"skillPoints":null},{"level":79,"health":6655,"bloodPerSegment":1788,"meleeBase":171.6,"abilityBase":891,"vampireAbilityBase":1323,"unarmedMin":526,"unarmedMax":1315,"clawsMin":734,"clawsMax":1052,"xpToReach":null,"skillPoints":null},{"level":80,"health":6738,"bloodPerSegment":1809,"meleeBase":173.8,"abilityBase":902,"vampireAbilityBase":1347,"unarmedMin":539,"unarmedMax":1348,"clawsMin":743,"clawsMax":1064,"xpToReach":null,"skillPoints":null},{"level":81,"health":6820,"bloodPerSegment":1830,"meleeBase":176,"abilityBase":913,"vampireAbilityBase":1371,"unarmedMin":553,"unarmedMax":1381,"clawsMin":752,"clawsMax":1077,"xpToReach":null,"skillPoints":null},{"level":82,"health":6903,"bloodPerSegment":1851,"meleeBase":178.2,"abilityBase":924,"vampireAbilityBase":1396,"unarmedMin":566,"unarmedMax":1416,"clawsMin":760,"clawsMax":1089,"xpToReach":null,"skillPoints":null},{"level":83,"health":6985,"bloodPerSegment":1872,"meleeBase":180.4,"abilityBase":935,"vampireAbilityBase":1420,"unarmedMin":580,"unarmedMax":1450,"clawsMin":769,"clawsMax":1101,"xpToReach":null,"skillPoints":null},{"level":84,"health":7068,"bloodPerSegment":1893,"meleeBase":182.6,"abilityBase":946,"vampireAbilityBase":1445,"unarmedMin":594,"unarmedMax":1486,"clawsMin":777,"clawsMax":1113,"xpToReach":null,"skillPoints":null},{"level":85,"health":7150,"bloodPerSegment":1914,"meleeBase":184.8,"abilityBase":957,"vampireAbilityBase":1470,"unarmedMin":609,"unarmedMax":1522,"clawsMin":786,"clawsMax":1125,"xpToReach":null,"skillPoints":null},{"level":86,"health":7233,"bloodPerSegment":1935,"meleeBase":187,"abilityBase":968,"vampireAbilityBase":1496,"unarmedMin":624,"unarmedMax":1559,"clawsMin":794,"clawsMax":1137,"xpToReach":null,"skillPoints":null},{"level":87,"health":7315,"bloodPerSegment":1956,"meleeBase":189.2,"abilityBase":979,"vampireAbilityBase":1521,"unarmedMin":639,"unarmedMax":1597,"clawsMin":802,"clawsMax":1149,"xpToReach":null,"skillPoints":null},{"level":88,"health":7398,"bloodPerSegment":1977,"meleeBase":191.4,"abilityBase":990,"vampireAbilityBase":1547,"unarmedMin":654,"unarmedMax":1635,"clawsMin":811,"clawsMax":1162,"xpToReach":null,"skillPoints":null},{"level":89,"health":7480,"bloodPerSegment":1998,"meleeBase":193.6,"abilityBase":1001,"vampireAbilityBase":1573,"unarmedMin":670,"unarmedMax":1674,"clawsMin":819,"clawsMax":1174,"xpToReach":null,"skillPoints":null},{"level":90,"health":7563,"bloodPerSegment":2019,"meleeBase":195.8,"abilityBase":1012,"vampireAbilityBase":1600,"unarmedMin":686,"unarmedMax":1714,"clawsMin":828,"clawsMax":1186,"xpToReach":null,"skillPoints":null},{"level":91,"health":7645,"bloodPerSegment":2040,"meleeBase":198,"abilityBase":1023,"vampireAbilityBase":1626,"unarmedMin":702,"unarmedMax":1755,"clawsMin":836,"clawsMax":1198,"xpToReach":null,"skillPoints":null},{"level":92,"health":7728,"bloodPerSegment":2061,"meleeBase":200.2,"abilityBase":1034,"vampireAbilityBase":1653,"unarmedMin":719,"unarmedMax":1797,"clawsMin":845,"clawsMax":1210,"xpToReach":null,"skillPoints":null},{"level":93,"health":7810,"bloodPerSegment":2082,"meleeBase":202.4,"abilityBase":1045,"vampireAbilityBase":1681,"unarmedMin":736,"unarmedMax":1839,"clawsMin":853,"clawsMax":1222,"xpToReach":null,"skillPoints":null},{"level":94,"health":7893,"bloodPerSegment":2103,"meleeBase":204.6,"abilityBase":1056,"vampireAbilityBase":1708,"unarmedMin":753,"unarmedMax":1882,"clawsMin":861,"clawsMax":1234,"xpToReach":null,"skillPoints":null},{"level":95,"health":7975,"bloodPerSegment":2124,"meleeBase":206.8,"abilityBase":1067,"vampireAbilityBase":1736,"unarmedMin":771,"unarmedMax":1927,"clawsMin":870,"clawsMax":1246,"xpToReach":null,"skillPoints":null},{"level":96,"health":8058,"bloodPerSegment":2145,"meleeBase":209,"abilityBase":1078,"vampireAbilityBase":1764,"unarmedMin":789,"unarmedMax":1972,"clawsMin":878,"clawsMax":1258,"xpToReach":null,"skillPoints":null},{"level":97,"health":8140,"bloodPerSegment":2166,"meleeBase":211.2,"abilityBase":1089,"vampireAbilityBase":1792,"unarmedMin":807,"unarmedMax":2018,"clawsMin":886,"clawsMax":1270,"xpToReach":null,"skillPoints":null},{"level":98,"health":8223,"bloodPerSegment":2187,"meleeBase":213.4,"abilityBase":1100,"vampireAbilityBase":1821,"unarmedMin":826,"unarmedMax":2064,"clawsMin":895,"clawsMax":1281,"xpToReach":null,"skillPoints":null},{"level":99,"health":8305,"bloodPerSegment":2208,"meleeBase":215.6,"abilityBase":1111,"vampireAbilityBase":1850,"unarmedMin":845,"unarmedMax":2112,"clawsMin":903,"clawsMax":1293,"xpToReach":null,"skillPoints":null},{"level":100,"health":8388,"bloodPerSegment":2229,"meleeBase":217.8,"abilityBase":1122,"vampireAbilityBase":1879,"unarmedMin":864,"unarmedMax":2161,"clawsMin":911,"clawsMax":1305,"xpToReach":null,"skillPoints":null}];
+    const lvInput = document.getElementById("lvInput");
+    const phaseSelect = document.getElementById("phaseSelect");
+    const daysInput = document.getElementById("daysInput");
+    const phaseTip = document.getElementById("phaseTip");
+
+    function update() {
+      const lv = Math.max(1, Math.min(100, parseInt(lvInput.value, 10) || 1));
+      const days = Math.max(1, Math.min(30, parseInt(daysInput.value, 10) || 1));
+      const row = LEVEL_STATS.find(x => x.level === lv) || LEVEL_STATS[0];
+      document.getElementById("sHealth").textContent = row.health.toLocaleString();
+      document.getElementById("sBlood").textContent = row.bloodPerSegment.toLocaleString();
+      document.getElementById("sMelee").textContent = String(row.meleeBase);
+      document.getElementById("sVamp").textContent = row.vampireAbilityBase.toLocaleString() + " / " + row.clawsMax.toLocaleString();
+      document.getElementById("sSegs").textContent = (days * 16) + " / 480";
+
+      if (phaseSelect.value === "day") {
+        phaseTip.textContent = "Daytime focus (Lv " + lv + "): Melee Base " + row.meleeBase + ", Ability Base " + row.abilityBase + ". Safe for town errands, crafting, and 1–4 segment objectives before Dusk.";
+      } else {
+        phaseTip.textContent = "Nighttime focus (Lv " + lv + "): Vampire Ability Base " + row.vampireAbilityBase + ", Claws Max " + row.clawsMax + ", Blood/Seg " + row.bloodPerSegment + ". Ideal for nocturnal routes and high-risk strongholds.";
+      }
+
+      document.querySelectorAll(".status-cell").forEach(td => {
+        const min = Number(td.dataset.min), max = Number(td.dataset.max);
+        if (lv >= max) td.innerHTML = '<span class="tag ok">Safe (Above Band)</span>';
+        else if (lv >= min) td.innerHTML = '<span class="tag band">In Band (Balanced)</span>';
+        else td.innerHTML = '<span class="tag risk">Dangerous (+' + (min - lv) + ' Lv Gap)</span>';
+      });
+    }
+    lvInput.addEventListener("input", update);
+    phaseSelect.addEventListener("change", update);
+    daysInput.addEventListener("input", update);
+    update();
+  </script>
+</body>
+</html>
