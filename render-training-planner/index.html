@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dawnwalker Skill Training Budget &amp; Zero-Segment Planner (Unofficial)</title>
+  <meta name="description" content="Free offline-ready skill training time calculator and zero-segment unlock planner for The Blood of Dawnwalker. Budget skill points, training hours, and respec routes against the 30-day rescue clock." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://dawnwalker-training-planner.onrender.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Dawnwalker Skill Training Budget &amp; Zero-Segment Planner" />
+  <meta property="og:description" content="Plan skill ranks, training-segment costs, and zero-segment unlocks without burning your 30-day rescue window in The Blood of Dawnwalker." />
+  <meta property="og:url" content="https://dawnwalker-training-planner.onrender.com/" />
+  <style>
+    :root {
+      --bg: #101214; --panel: #181c20; --panel-2: #21272d; --border: #303942;
+      --gold: #dfb166; --ok: #5bc286; --warn: #e0b367; --crimson: #d45b6e; --text: #eff2f5; --muted: #a4aeb8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at top, #1d242c 0%, var(--bg) 58%); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 18px 56px; }
+    header { background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 12px; padding: 22px 24px; margin-bottom: 18px; }
+    h1 { margin: 0 0 8px; font-size: 1.68rem; color: var(--gold); line-height: 1.25; }
+    h2 { margin: 0 0 12px; font-size: 1.18rem; color: var(--gold); }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.84rem; color: var(--muted); }
+    input, select { background: #101317; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.94rem; }
+    button { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 13px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    button.primary { background: var(--gold); color: #16120c; border-color: var(--gold); }
+    button:hover { border-color: var(--gold); }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .k { font-size: 0.76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .v { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 420px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--gold); font-size: 0.82rem; text-transform: uppercase; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .pill.zero { background: rgba(91,194,134,0.16); color: var(--ok); }
+    .pill.cost { background: rgba(223,177,102,0.16); color: var(--gold); }
+    .link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .link-card { display: block; text-decoration: none; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; color: var(--text); }
+    .link-card:hover { border-color: var(--gold); }
+    .link-card strong { display: block; color: var(--gold); margin-bottom: 4px; }
+    .link-card span { display: block; font-size: 0.85rem; color: var(--muted); }
+    footer { font-size: 0.84rem; color: var(--muted); text-align: center; padding-top: 6px; }
+    footer a { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Dawnwalker Skill Training Budget &amp; Zero-Segment Planner</h1>
+      <p>Independent, ad-free skill point and training-segment calculator for <em>The Blood of Dawnwalker</em>. Separate 0-segment unlocks from time-consuming teacher sessions so you never overshoot your 30-day rescue clock. Not affiliated with or endorsed by Rebel Wolves.</p>
+    </header>
+
+    <section class="card">
+      <h2>Interactive Skill &amp; Training Queue Calculator</h2>
+      <div class="controls">
+        <label>Skill or Training Step
+          <input id="stepName" type="text" placeholder="e.g. Swordmastery Rank 2 / Blood Alchemy" style="width:230px;" />
+        </label>
+        <label>Skill Points
+          <input id="stepPts" type="number" min="0" max="10" value="1" style="width:90px;" />
+        </label>
+        <label>Clock Cost
+          <select id="stepSeg">
+            <option value="0">0 segments (No clock advance)</option>
+            <option value="1">1 segment (~30 min)</option>
+            <option value="2" selected>2 segments (~1 hour)</option>
+            <option value="3">3 segments (~2 hours)</option>
+            <option value="4">4 segments (~4 hours)</option>
+            <option value="6">6 segments (~8 hours)</option>
+          </select>
+        </label>
+        <button id="addBtn" class="primary" type="button">+ Add Training Step</button>
+        <button id="resetBtn" type="button">Reset Plan</button>
+      </div>
+
+      <div class="summary-grid">
+        <div class="box"><div class="k">Total Skill Points</div><div class="v" id="sumPts">0 pts</div></div>
+        <div class="box"><div class="k">Clock Segments Used</div><div class="v" id="sumSeg">0 / 480 seg</div></div>
+        <div class="box"><div class="k">Zero-Segment Unlocks</div><div class="v" id="sumZero">0 steps</div></div>
+        <div class="box"><div class="k">Rescue Clock Share</div><div class="v" id="sumPct">0.0%</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Planned Step</th><th>Skill Points</th><th>Clock Impact</th><th>Action</th></tr></thead>
+          <tbody id="planBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Quick Training &amp; Respec Reference Rules</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Upgrade Type</th><th>Clock Advance</th><th>Practical Tip</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Zero-Segment Skill Unlocks</strong></td><td><span class="pill zero">0 seg</span></td><td>Invest freely between quests without shifting Daytime into Nighttime.</td></tr>
+            <tr><td><strong>Teacher &amp; Shrine Training</strong></td><td><span class="pill cost">1–3 seg</span></td><td>Bundle sessions near Segment 6–8 so transitions align with your nocturnal routing.</td></tr>
+            <tr><td><strong>Skill Manual Pickups</strong></td><td><span class="pill zero">Exploration</span></td><td>Check Vale Sangora manual spots before spending scarce early skill points or respecs.</td></tr>
+            <tr><td><strong>Crafting &amp; Alchemy Prep</strong></td><td><span class="pill zero">Pre-fight</span></td><td>Stock blood phials and consumables before committing to 4–8 segment stronghold runs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Full Interactive Tools &amp; Guides on Dawnwalker Wiki</h2>
+      <div class="link-grid">
+        <a class="link-card" href="https://dawnwalker.org/tools/skill-planner">
+          <strong>Dawnwalker Skill Planner</strong>
+          <span>Verify full prerequisite trees, skill-point totals, and training hours in your browser.</span>
+        </a>
+        <a class="link-card" href="https://dawnwalker.org/tools/respec-planner">
+          <strong>Dawnwalker Respec Planner</strong>
+          <span>Audit refundable points and test mid-game or Patch 1.2 NG+ rebuilds before resetting.</span>
+        </a>
+        <a class="link-card" href="https://dawnwalker.org/guides/time-system">
+          <strong>30-Day Time System Guide</strong>
+          <span>Full breakdown of the 480-segment rescue window and which actions advance the clock.</span>
+        </a>
+        <a class="link-card" href="https://dawnwalker.org/guides/crafting-and-alchemy">
+          <strong>Crafting &amp; Alchemy Guide</strong>
+          <span>Verified recipes, ingredient sources, and preparation effects across Vale Sangora.</span>
+        </a>
+        <a class="link-card" href="https://dawnwalker.org/">
+          <strong>Dawnwalker Wiki Home</strong>
+          <span>Interactive Vale Sangora map, quest walkthroughs, weapons, armor, and Patch 1.2 data.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      Unofficial fan utility (MIT License) · Full verified data maintained at <a href="https://dawnwalker.org/">Dawnwalker Wiki</a>.
+    </footer>
+  </main>
+
+  <script>
+    const DEFAULT_PLAN = [
+      { name: "Early Human Combat Passive (0-seg unlock)", pts: 1, seg: 0 },
+      { name: "Swordmastery Teacher Session (Laslea / Svartrau)", pts: 2, seg: 2 },
+      { name: "Vampire Mobility Unlock for Nighttime Routes", pts: 2, seg: 0 },
+      { name: "Advanced Ability Rank Training", pts: 3, seg: 3 }
+    ];
+    let plan = DEFAULT_PLAN.map(x => ({ ...x }));
+
+    function render() {
+      const pts = plan.reduce((a, b) => a + b.pts, 0);
+      const seg = plan.reduce((a, b) => a + b.seg, 0);
+      const zero = plan.filter(x => x.seg === 0).length;
+      document.getElementById("sumPts").textContent = pts + " pts";
+      document.getElementById("sumSeg").textContent = seg + " / 480 seg";
+      document.getElementById("sumZero").textContent = zero + " steps";
+      document.getElementById("sumPct").textContent = ((seg / 480) * 100).toFixed(1) + "%";
+
+      const tbody = document.getElementById("planBody");
+      tbody.innerHTML = "";
+      plan.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + (idx + 1) + "</td><td><strong>" + item.name.replace(/</g, "&lt;") + "</strong></td><td>" + item.pts + " pt</td><td>" +
+          (item.seg === 0 ? '<span class="pill zero">0 seg</span>' : '<span class="pill cost">+' + item.seg + ' seg</span>') +
+          '</td><td><button type="button" data-i="' + idx + '">Remove</button></td>';
+        tr.querySelector("button").onclick = () => { plan.splice(idx, 1); render(); };
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("addBtn").onclick = () => {
+      const name = document.getElementById("stepName").value.trim() || "Custom Training Step";
+      const pts = Math.max(0, Math.min(10, parseInt(document.getElementById("stepPts").value, 10) || 0));
+      const seg = Math.max(0, Math.min(16, parseInt(document.getElementById("stepSeg").value, 10) || 0));
+      plan.push({ name, pts, seg });
+      document.getElementById("stepName").value = "";
+      render();
+    };
+    document.getElementById("resetBtn").onclick = () => { plan = DEFAULT_PLAN.map(x => ({ ...x })); render(); };
+    render();
+  </script>
+</body>
+</html>
