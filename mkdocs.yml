@@ -1,0 +1,10 @@
+site_name: Dawnwalker Companion Toolkit Documentation
+site_description: Open-source documentation for The Blood of Dawnwalker PC 1.2.0 offline companion tools, 30-day walkthrough clock rules, 10-region level scaling, and SaveGames trio reference.
+site_url: https://dawnwalker-companion-tools.readthedocs.io/en/latest/
+repo_url: https://github.com/aufarfathoni/dawnwalker-companion-tools
+theme:
+  name: readthedocs
+nav:
+  - Overview & Tools: index.md
+  - 30-Day Progression Route: 30-day-walkthrough-route.md
+  - PC Save Trio & Mod Safety: save-and-mod-reference.md
